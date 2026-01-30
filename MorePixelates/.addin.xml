@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Addin id="MorePixelates" version="0.1" category="Tools">
+    <Header>
+        <Name>More Pixelates</Name>
+        <Description>Adds more pixelation options.</Description>
+        <Author>Matthieu L</Author>
+        <Url>https://github.com/Matthieu-LAURENT39/MorePixelatesAddin</Url>
+    </Header>
+    <Dependencies>
+        <!-- Currently building against v3.0.5 -->
+        <Addin id="Pinta" version="3.0" />
+    </Dependencies>
+</Addin>
