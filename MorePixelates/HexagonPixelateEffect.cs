@@ -44,6 +44,7 @@ namespace MorePixelates
         {
             // Parameters
             double radius = Data.Radius;
+            CenterOffset<double> offset = Data.Offset;
 
             // Get the image sizes
             RectangleI src_size = source.GetBounds();
@@ -57,12 +58,13 @@ namespace MorePixelates
             double vertical_spacing = 0.75 * hex_height;
 
             // Calculate how many hexagons we need to draw to cover the whole image
-            // technically start_row and start_col are constant right now since we always start from (0,0), but
-            // i want to support offsets later so it's better to actually compute them properly
-            int start_row = (int)Math.Floor((dest_size.Top - hex_height) / vertical_spacing);
-            int end_row = (int)Math.Ceiling((dest_size.Bottom + hex_height) / vertical_spacing);
-            int start_col = (int)Math.Floor((dest_size.Left - hex_width) / horizontal_spacing);
-            int end_col = (int)Math.Ceiling((dest_size.Right + hex_width) / horizontal_spacing);
+            double offset_x = offset.Horizontal * (dest_size.Width / 2.0);
+            double offset_y = offset.Vertical * (dest_size.Height / 2.0);
+
+            int start_row = (int)Math.Floor((dest_size.Top - hex_height - offset_y) / vertical_spacing);
+            int end_row = (int)Math.Ceiling((dest_size.Bottom + hex_height - offset_y) / vertical_spacing);
+            int start_col = (int)Math.Floor((dest_size.Left - hex_width - offset_x) / horizontal_spacing);
+            int end_col = (int)Math.Ceiling((dest_size.Right + hex_width - offset_x) / horizontal_spacing);
 
             var ctx = new Context(destination);
             // We need to disable antialiasing, otherwise the hexagons' borders will blend
@@ -77,8 +79,8 @@ namespace MorePixelates
                 {
                     // Calculate the center position of the hexagon
                     double x_offset = (row % 2 == 0) ? 0.0 : horizontal_spacing / 2.0;
-                    double x_center = col * horizontal_spacing + x_offset + (hex_width / 2.0);
-                    double y_center = row * vertical_spacing + radius;
+                    double x_center = col * horizontal_spacing + x_offset + (hex_width / 2.0) + offset_x;
+                    double y_center = row * vertical_spacing + radius + offset_y;
 
                     ColorBgra color = Data.SampleMode == SampleMode.Average
                         ? SampleAverageColor(src_data, src_size, x_center, y_center, radius)
@@ -217,6 +219,9 @@ namespace MorePixelates
 
         [Caption("Sample mode")]
         public SampleMode SampleMode { get; set; } = SampleMode.Average;
+
+        [Caption("Offset")]
+        public CenterOffset<double> Offset { get; set; } = new(0, 0);
     }
 
     public enum SampleMode
