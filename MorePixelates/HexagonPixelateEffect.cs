@@ -36,6 +36,7 @@ namespace MorePixelates
         // Guaranteed to not be null, EffectData is set in the constructor
         HexagonPixelateData Data => (HexagonPixelateData)EffectData!;
 
+        #region Rendering
         protected override void Render(
             ImageSurface source,
             ImageSurface destination,
@@ -79,12 +80,9 @@ namespace MorePixelates
                     double x_center = col * horizontal_spacing + x_offset + (hex_width / 2.0);
                     double y_center = row * vertical_spacing + radius;
 
-                    // Sample the color at the center of the hexagon
-                    // TODO: should probably do some kind of averaging instead of just picking the center, or
-                    // maybe making it an option
-                    int sample_x = (int)Math.Clamp(Math.Round(x_center), 0, src_size.Width - 1);
-                    int sample_y = (int)Math.Clamp(Math.Round(y_center), 0, src_size.Height - 1);
-                    ColorBgra color = src_data[sample_y * src_size.Width + sample_x];
+                    ColorBgra color = Data.SampleMode == SampleMode.Average
+                        ? SampleAverageColor(src_data, src_size, x_center, y_center, radius)
+                        : SampleCenterColor(src_data, src_size, x_center, y_center);
 
                     DrawHexagon(ctx, x_center, y_center, radius, color);
                 }
@@ -126,14 +124,106 @@ namespace MorePixelates
                 color.A / 255.0));
             g.Fill();
         }
+        #endregion
+
+        #region Sampling
+        private static ColorBgra SampleCenterColor(
+            ReadOnlySpan<ColorBgra> src_data,
+            RectangleI src_size,
+            double x_center,
+            double y_center)
+        {
+            int sample_x = (int)Math.Clamp(Math.Round(x_center), 0, src_size.Width - 1);
+            int sample_y = (int)Math.Clamp(Math.Round(y_center), 0, src_size.Height - 1);
+            return src_data[sample_y * src_size.Width + sample_x];
+        }
+
+        // Check if (dx, dy) relative to the center of the hexagon is inside said hexagon
+        // Adapted from: https://stackoverflow.com/questions/5193331/is-a-point-inside-regular-hexagon
+        private static bool IsPointInHexagon(double dx, double dy, double radius)
+        {
+            double d = radius * 2.0;
+            double scaled_x = Math.Abs(dx) / d;
+            double scaled_y = Math.Abs(dy) / d;
+
+            double a = 0.25 * Math.Sqrt(3.0);
+
+            return (scaled_y <= a) && (a * scaled_x + 0.25 * scaled_y <= 0.5 * a);
+        }
+
+        private static ColorBgra SampleAverageColor(
+            ReadOnlySpan<ColorBgra> src_data,
+            RectangleI src_size,
+            double x_center,
+            double y_center,
+            double radius)
+        {
+            // Get the bounds of pixels to check
+            double hex_width = Math.Sqrt(3) * radius;
+            double half_width = hex_width / 2.0;
+            int min_x = (int)Math.Clamp(Math.Floor(x_center - half_width), 0, src_size.Width - 1);
+            int max_x = (int)Math.Clamp(Math.Ceiling(x_center + half_width), 0, src_size.Width - 1);
+            int min_y = (int)Math.Clamp(Math.Floor(y_center - radius), 0, src_size.Height - 1);
+            int max_y = (int)Math.Clamp(Math.Ceiling(y_center + radius), 0, src_size.Height - 1);
+
+            // We average RGB, but not A
+            // TODO: maybe we should? or lower the weight of trasnparent pixels?
+            long sum_b = 0;
+            long sum_g = 0;
+            long sum_r = 0;
+            long count = 0;
+
+            for (int y = min_y; y <= max_y; y++)
+            {
+                double dy = (y + 0.5) - y_center;
+                int row_start = y * src_size.Width;
+                for (int x = min_x; x <= max_x; x++)
+                {
+                    double dx = (x + 0.5) - x_center;
+                    if (!IsPointInHexagon(dx, dy, radius))
+                    {
+                        continue;
+                    }
+
+                    ColorBgra color = src_data[row_start + x];
+                    sum_b += color.B;
+                    sum_g += color.G;
+                    sum_r += color.R;
+                    count++;
+                }
+            }
+
+            // Needed as some hexagons near the edges can have no pixels
+            if (count == 0)
+            {
+                return SampleCenterColor(src_data, src_size, x_center, y_center);
+            }
+
+            return ColorBgra.FromBgra(
+                b: (byte)(sum_b / count),
+                g: (byte)(sum_g / count),
+                r: (byte)(sum_r / count),
+                a: 255);
+        }
+        #endregion
     }
 
+    #region Effect Data
     public sealed class HexagonPixelateData : EffectData
     {
         [Caption("Radius")]
         [MinimumValue(5), MaximumValue(200)]
         public int Radius { get; set; } = 20;
+
+        [Caption("Sample mode")]
+        public SampleMode SampleMode { get; set; } = SampleMode.Average;
     }
 
+    public enum SampleMode
+    {
+        Average,
+        Center,
+    }
+    #endregion
 }
 
