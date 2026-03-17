@@ -45,6 +45,8 @@ namespace MorePixelates
             // Parameters
             double radius = Data.Radius;
             CenterOffset<double> offset = Data.Offset;
+            int borderWidth = Data.BorderWidth;
+            ColorBgra borderColor = Data.BorderColor.ToColorBgra();
 
             // Get the image sizes
             RectangleI src_size = source.GetBounds();
@@ -86,7 +88,7 @@ namespace MorePixelates
                         ? SampleAverageColor(src_data, src_size, x_center, y_center, radius)
                         : SampleCenterColor(src_data, src_size, x_center, y_center);
 
-                    DrawHexagon(ctx, x_center, y_center, radius, color);
+                    DrawHexagon(ctx, x_center, y_center, radius, color, borderWidth, borderColor);
                 }
             }
         }
@@ -96,7 +98,9 @@ namespace MorePixelates
             double cx,
             double cy,
             double radius,
-            ColorBgra color)
+            ColorBgra color,
+            int borderWidth,
+            ColorBgra borderColor)
         {
             // We need an offset for the first angle so that the hexagon is pointy-topped
             // With an offset of 0, the first point is at (radius, 0) which is flat-topped
@@ -124,7 +128,15 @@ namespace MorePixelates
                 color.G / 255.0,
                 color.B / 255.0,
                 color.A / 255.0));
-            g.Fill();
+
+            g.FillPreserve();
+            g.SetSourceColor(new Color(
+                borderColor.R / 255.0,
+                borderColor.G / 255.0,
+                borderColor.B / 255.0,
+                borderColor.A / 255.0));
+            g.LineWidth = borderWidth;
+            g.Stroke();
         }
         #endregion
 
@@ -222,6 +234,13 @@ namespace MorePixelates
 
         [Caption("Offset")]
         public CenterOffset<double> Offset { get; set; } = new(0, 0);
+
+        [Caption("Border Width")]
+        [MinimumValue(0), MaximumValue(50)]
+        public int BorderWidth { get; set; } = 0;
+
+        [Caption("Border Color")]
+        public Color BorderColor { get; set; } = Color.Black;
     }
 
     public enum SampleMode
