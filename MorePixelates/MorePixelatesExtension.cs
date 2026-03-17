@@ -12,7 +12,7 @@ namespace MorePixelates
 
         public void Uninitialize()
         {
-            PintaCore.Effects.UnregisterInstanceOfEffect(typeof(HexagonPixelateEffect));
+            PintaCore.Effects.UnregisterInstanceOfEffect<HexagonPixelateEffect>();
         }
     }
 }

@@ -7,7 +7,7 @@
         <Url>https://github.com/Matthieu-LAURENT39/MorePixelatesAddin</Url>
     </Header>
     <Dependencies>
-        <!-- Currently building against v3.0.5 -->
-        <Addin id="Pinta" version="3.0" />
+        <!-- Currently building against v3.1.0 -->
+        <Addin id="Pinta" version="3.1" />
     </Dependencies>
 </Addin>
