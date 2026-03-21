@@ -21,3 +21,7 @@ Feel free to suggest more pixelation options by opening an issue.
 2. Clone the repository.
 3. Run `just pack`, which will build the project and bundle it into a .mpack file (an addin installation package).
 4. Follow the ["From Github releases or automated builds"](#from-github-releases-or-automated-builds) instructions, but using the .mpack file generated in the previous step.
+
+
+## License
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for the full text.
