@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<Addin id="MorePixelates" version="0.1" category="Tools">
+<Addin id="MorePixelates" version="1.0.0" category="Tools">
     <Header>
         <Name>More Pixelates</Name>
         <Description>Adds more pixelation options.</Description>
