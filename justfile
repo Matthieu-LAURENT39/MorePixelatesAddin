@@ -12,6 +12,7 @@ build-release:
 clean:
     @dotnet clean {{ PROJECT }}
     @dotnet clean Pinta
+    @rm -f MorePixelates.*.mpack
 
 # Runs Pinta with the plugin injected
 run: build-debug
