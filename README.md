@@ -6,10 +6,9 @@ Feel free to suggest more pixelation options by opening an issue.
 ## Installation
 > **NOTE: This addin is only compatible with Pinta 3.1 and above.**
 
-<!-- UNCOMMENT THIS ONCE IT'S ADDED TO THE ADDIN REPOS
 ### From the official repository
 1. Open Pinta and go to `Add-ins > Add-in Manager`.
-2. In the Gallery tab, select "MorePixelates" and click "Install". -->
+2. In the Gallery tab, select "MorePixelates" and click "Install".
 
 ### From Github releases or automated builds
 1. Download the latest release from the [releases page](https://github.com/Matthieu-LAURENT39/MorePixelatesAddin/releases), or from [an automated build](https://github.com/Matthieu-LAURENT39/MorePixelatesAddin/actions).
